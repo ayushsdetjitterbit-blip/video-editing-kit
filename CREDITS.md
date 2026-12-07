@@ -9,3 +9,5 @@
 - **Fonts:** Inter and Noto Sans Devanagari (SIL Open Font License).
 - **Sound effects:** synthesised in `scripts/audio_helpers.py`.
 - Rules in `docs/EDITING_RULES.md` borrow ideas from Nate Herk's `herk-edit-kit` (read and summarised, no code copied).
+
+- **B-roll (ovulation-study video):** Mixkit Free License - #17412, #17413, #22752, #6294, #8283, #6187, #4863, #42263, #33561.

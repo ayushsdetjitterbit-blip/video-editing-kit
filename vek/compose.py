@@ -67,7 +67,7 @@ ICON = {
   "mic": _sv('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>', 2.4),
   "flame": _sv('<path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .3 1.6 1 2 2 2-.5-3 .5-5.5 1-8z" fill="#fff" stroke="none"/>'),
 }
-BEAT_TYPES = ("card", "chip", "broll", "checklist", "tiles", "term", "follow", "still")
+BEAT_TYPES = ("card", "chip", "broll", "clip", "checklist", "tiles", "term", "follow", "still")
 
 class StoryboardError(ValueError): pass
 
@@ -177,6 +177,19 @@ def beat_broll(B, R, s):
     B.js_add(f'tl.to("#{eid}", {{opacity:0, duration:.25, ease:"power2.in"}}, {max(a, b - .25):.3f});'); B.js_add(f'tl.set("#{eid}", {{opacity:0}}, {b:.3f});')
     B.ev("broll", a); B.rect(0, 0, 1080, 1920, a, b, full=True)
 
+def beat_clip(B, R, s):
+    """Partial-screen B-roll: a rounded video card in the lower part of the frame (the face stays free). Same slot rules as panels."""
+    a, b = _span(B, R, s, 4.0); y0, sc = _panel_place(B, a, b, "clip", s); eid = B.uid(); f = s["file"]; pos = s.get("pos", "50%"); color = s.get("color", ACCENT)
+    if not os.path.exists(os.path.join(B.assets, f)): raise StoryboardError(f"B-roll file not found in assets/: {f}")
+    cap = (f'<div style="position:absolute;left:0;right:0;bottom:0;height:190px;background:linear-gradient(transparent,rgba(0,0,0,.72))"></div>'
+           f'<div style="position:absolute;left:40px;bottom:30px;display:flex;align-items:center;gap:22px"><div style="width:74px;height:74px;border-radius:37px;background:{color};display:flex;align-items:center;justify-content:center">{_check_icon(s.get("icon", "play"))}</div>'
+           f'<div><div style="font-weight:900;font-size:50px;letter-spacing:-.02em;color:#fff">{s.get("title", "")}</div><div style="font-weight:600;font-size:30px;color:rgba(255,255,255,.8)">{s.get("sub", "")}</div></div></div>') if s.get("title") else ""
+    html = (f'<div id="{eid}" class="pcard" style="overflow:hidden;border-radius:44px;background:#000;box-shadow:0 24px 60px rgba(0,0,0,.4);border:1.5px solid rgba(255,255,255,.25)">'
+            f'<video id="{eid}-v" class="clip" src="assets/{f}" muted playsinline data-start="{a:.3f}" data-duration="{b - a:.3f}" data-track-index="2" style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:{pos} 50%"></video>{cap}</div>')
+    _wrap(B, html, y0, sc); B.enter_exit(eid, a, b, dy=110, scale=.94)
+    B.js_add(f'tl.fromTo("#{eid}-v", {{scale:1.0}}, {{scale:1.1, duration:{b - a:.3f}, ease:"none"}}, {a:.3f});')
+    B.ev("card", a); B.rect(*_prect(y0, sc), a, b)
+
 def beat_still(B, R, s):
     a, b = _span(B, R, s, 3.0); eid = B.uid(); icon = _check_icon(s.get("icon", "stetho")).replace("<svg ", '<svg style="width:560px;height:560px" ')
     c1, c2 = s.get("bg", ["#1d3b66", "#050b17"]); color = s.get("color", ACCENT)
@@ -262,7 +275,7 @@ def beat_follow(B, R, s):
     B.js_add(f'tl.fromTo("#{eid}-ty", {{opacity:0, y:24}}, {{opacity:1, y:0, duration:.5, ease:"expo.out"}}, {ck + .45:.3f});')
     B.ev("cta", a); B.ev("send", ck); B.rect(*_prect(y0, sc), a, b)
 
-BUILDERS = dict(card=beat_card, chip=beat_chip, broll=beat_broll, still=beat_still, checklist=beat_checklist, tiles=beat_tiles, term=beat_term, follow=beat_follow)
+BUILDERS = dict(card=beat_card, chip=beat_chip, broll=beat_broll, clip=beat_clip, still=beat_still, checklist=beat_checklist, tiles=beat_tiles, term=beat_term, follow=beat_follow)
 
 def load_storyboard(path):
     if not path: return []

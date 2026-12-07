@@ -10,6 +10,7 @@ Anything that cannot be resolved stops the run with a message that says what to 
 | `tiles` | two big tiles (e.g. Normal / Abnormal) | `left:{title,sub,icon,color,at}`, `right:{...}` | panel |
 | `term` | big term + two chips | `small`, `term`, `sub`, `chips:[{text,color,at}]` | panel |
 | `follow` | follow button animation + thank you | `name`, `handle`, `heading`, `button`, `done_text`, `thanks`, `click_at` | panel |
+| `clip` | partial-screen B-roll: rounded video card in the lower part, face stays free | `file`, `title`, `sub`, `icon`, `color`, `pos` | panel slot |
 | `broll` | full-screen footage (face hidden on purpose) | `file` (in `assets/`), `label`, `title`, `sub`, `pos` (crop position, e.g. `80%`) | whole screen |
 | `still` | full-screen designed still | `icon`, `title`, `sub`, `label`, `bg: [c1, c2]` | whole screen |
 
